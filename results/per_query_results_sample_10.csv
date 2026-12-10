@@ -1,0 +1,31 @@
+query_id,query,method,precision_at_10,ndcg_at_10
+1,0-dimensional biomaterials show inductive properties.,BM25,0.0,0.0
+1,0-dimensional biomaterials show inductive properties.,Semantic,0.1,0.38685280723454163
+1,0-dimensional biomaterials show inductive properties.,Hybrid,0.0,0.0
+3,"1,000 genomes project enables mapping of genetic sequence variation consisting of rare variants with larger penetrance effects than common variants.",BM25,0.1,1.0
+3,"1,000 genomes project enables mapping of genetic sequence variation consisting of rare variants with larger penetrance effects than common variants.",Semantic,0.1,0.5
+3,"1,000 genomes project enables mapping of genetic sequence variation consisting of rare variants with larger penetrance effects than common variants.",Hybrid,0.1,0.6309297535714575
+5,1/2000 in UK have abnormal PrP positivity.,BM25,0.1,1.0
+5,1/2000 in UK have abnormal PrP positivity.,Semantic,0.1,0.6309297535714575
+5,1/2000 in UK have abnormal PrP positivity.,Hybrid,0.1,1.0
+13,5% of perinatal mortality is due to low birth weight.,BM25,0.0,0.0
+13,5% of perinatal mortality is due to low birth weight.,Semantic,0.0,0.0
+13,5% of perinatal mortality is due to low birth weight.,Hybrid,0.0,0.0
+36,A deficiency of vitamin B12 increases blood levels of homocysteine.,BM25,0.1,0.21840743681816419
+36,A deficiency of vitamin B12 increases blood levels of homocysteine.,Semantic,0.2,0.4911492931622974
+36,A deficiency of vitamin B12 increases blood levels of homocysteine.,Hybrid,0.1,0.2640681225725909
+42,A high microerythrocyte count raises vulnerability to severe anemia in homozygous alpha (+)- thalassemia trait subjects.,BM25,0.1,1.0
+42,A high microerythrocyte count raises vulnerability to severe anemia in homozygous alpha (+)- thalassemia trait subjects.,Semantic,0.1,0.6309297535714575
+42,A high microerythrocyte count raises vulnerability to severe anemia in homozygous alpha (+)- thalassemia trait subjects.,Hybrid,0.1,1.0
+48,"A total of 1,000 people in the UK are asymptomatic carriers of vCJD infection.",BM25,0.1,0.6309297535714575
+48,"A total of 1,000 people in the UK are asymptomatic carriers of vCJD infection.",Semantic,0.0,0.0
+48,"A total of 1,000 people in the UK are asymptomatic carriers of vCJD infection.",Hybrid,0.1,0.2890648263178879
+49,ADAR1 binds to Dicer to cleave pre-miRNA.,BM25,0.1,1.0
+49,ADAR1 binds to Dicer to cleave pre-miRNA.,Semantic,0.1,1.0
+49,ADAR1 binds to Dicer to cleave pre-miRNA.,Hybrid,0.1,1.0
+50,AIRE is expressed in some skin tumors.,BM25,0.1,1.0
+50,AIRE is expressed in some skin tumors.,Semantic,0.1,1.0
+50,AIRE is expressed in some skin tumors.,Hybrid,0.1,1.0
+51,ALDH1 expression is associated with better breast cancer outcomes.,BM25,0.1,1.0
+51,ALDH1 expression is associated with better breast cancer outcomes.,Semantic,0.1,1.0
+51,ALDH1 expression is associated with better breast cancer outcomes.,Hybrid,0.1,1.0
