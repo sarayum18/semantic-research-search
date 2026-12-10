@@ -2,32 +2,32 @@
 
 ## Project Overview
 
-Finding relevant research papers can be difficult when users describe concepts using different terminology from the papers themselves. Traditional keyword-based retrieval methods may overlook relevant documents that discuss similar concepts using different words.
+Finding relevant research papers can be difficult when users describe concepts using different terminology from the papers themselves. Traditional keyword-based search may overlook papers that discuss similar concepts using different words.
 
-This project implements and compares three information retrieval methods:
+Our project compares three retrieval methods to determine whether semantic similarity can improve research paper search:
 
 - BM25 keyword-based retrieval
 - Embedding-based semantic retrieval
-- Hybrid retrieval using Reciprocal Rank Fusion
+- Hybrid retrieval using Reciprocal Rank Fusion (RRF)
 
-The system provides an interactive web application that allows users to search scientific literature, compare ranked results, inspect paper abstracts, and examine retrieval performance.
+We also developed an interactive web application that allows users to search research papers, compare retrieval methods, view abstracts, and explore evaluation results.
 
 ## Team Members
 
-- Sarayu Manne — Project Coordinator
-- Medha Mamidipaka
+- Sarayu Manne (smann29) — Project Coordinator
+- Medha Mamidipaka (mmami)
 
 ## Dataset
 
-We use the SciFact dataset from the BEIR benchmark. The dataset contains 5,183 scientific research papers and 300 test queries with relevance judgments.
+We use the SciFact dataset from the BEIR benchmark, which contains 5,183 scientific research papers and 300 test queries with relevance judgments.
 
-Each research paper contains a unique document ID, title, and abstract. The relevance judgments identify papers considered relevant to individual evaluation queries.
+Each paper contains a document ID, title, and abstract. The relevance judgments identify which papers are relevant to each evaluation query.
 
-The dataset is automatically downloaded when the application is first executed.
+The dataset is automatically downloaded if it is not already available locally.
 
 ## Technologies
 
-- Python 3.11
+- Python
 - Rank-BM25
 - Sentence Transformers
 - NumPy
@@ -40,15 +40,15 @@ The dataset is automatically downloaded when the application is first executed.
 Clone the repository:
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/semantic-research-search.git
+git clone https://github.com/sarayum18/semantic-research-search.git
 cd semantic-research-search
 ```
 
-Create a Python environment:
+Create a virtual environment:
 
 ```bash
-conda create -n research-search python=3.11 -y
-conda activate research-search
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
 Install dependencies:
@@ -61,66 +61,71 @@ An internet connection is required during the first execution to download the da
 
 ## Running the Application
 
-Launch the application:
-
 ```bash
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
 Open http://localhost:8501 in a web browser.
 
-During the first execution, the application downloads the dataset, loads the pretrained embedding model, and generates embeddings for all research papers. The embeddings are saved locally for subsequent executions.
+During the first execution, the system generates document embeddings and saves them locally for future use.
 
-## How to Use the Application
+## How to Use
 
-1. Enter a research query in the search bar.
-2. Select BM25, Semantic, Hybrid, or Compare All from the sidebar.
+1. Enter a research query.
+2. Select BM25, Semantic, Hybrid, or Compare All.
 3. Choose the number of results to display.
 4. Click Search.
-5. Expand individual results to view their abstracts.
-6. Navigate to the Evaluation Results tab to compare retrieval performance.
+5. Expand individual results to read their abstracts.
+6. Open the Evaluation Results tab to compare retrieval performance.
 
 Example queries:
 
 - Effects of sleep on memory
 - Cancer treatment using immunotherapy
 - Exercise and cardiovascular health
+- Relationship between diet and diabetes
 
 ## System Implementation
 
 ### Dataset Preparation
 
-The data loader downloads and extracts the SciFact dataset. Research paper titles and abstracts are stored in a dictionary indexed by document ID. Evaluation queries and relevance judgments are loaded separately.
+The data loader downloads and extracts the SciFact dataset. Research papers are stored in a dictionary indexed by document ID. Evaluation queries and relevance judgments are loaded separately.
 
 ### BM25 Retrieval
 
-The BM25 implementation combines each paper's title and abstract and tokenizes the resulting text. The Rank-BM25 library constructs an index and calculates relevance scores based on query term frequency, inverse document frequency, and document length.
+BM25 serves as our keyword-based baseline. Each paper's title and abstract are combined, converted to lowercase, and tokenized.
 
-Documents are ranked in descending order of their BM25 scores.
+We use BM25Okapi with k1 = 1.5 and b = 0.75. Papers are ranked based on term frequency, inverse document frequency, and document length.
 
 ### Semantic Retrieval
 
-Semantic retrieval uses the pretrained all-MiniLM-L6-v2 Sentence Transformer model to generate 384-dimensional embeddings for research papers and user queries.
+Semantic search uses the pretrained all-MiniLM-L6-v2 Sentence Transformer model to generate 384-dimensional embeddings for research papers and queries.
 
-Document embeddings are normalized and cached locally. Query embeddings are compared against the stored document embeddings using cosine similarity, implemented as a dot product between normalized vectors.
+Document embeddings are generated in batches of 32, normalized, and cached locally. Cosine similarity is calculated using the dot product between normalized query and document embeddings.
 
-Documents with the highest similarity scores are returned.
+This allows the system to retrieve papers that discuss similar concepts even when they use different terminology.
 
 ### Hybrid Retrieval
 
-Hybrid retrieval combines the BM25 and semantic rankings using Reciprocal Rank Fusion.
+Hybrid search combines BM25 and semantic rankings using Reciprocal Rank Fusion.
 
-Each method retrieves up to 100 candidate documents. Documents receive a contribution based on their rank in each retrieval method, using an RRF constant of 60. Contributions are summed, and documents are ranked according to their combined scores.
+Each method retrieves 100 candidate documents during evaluation. Documents receive a score based on their ranking positions using an RRF constant of 60.
 
-This approach avoids directly combining BM25 and cosine similarity scores, which use different numerical scales.
+The contributions from both methods are added together:
+
+RRF(d) = sum(1 / (60 + rank(d)))
+
+This avoids directly combining BM25 and cosine similarity scores, which use different numerical scales.
 
 ### User Interface
 
-The user interface is implemented using Streamlit. It supports individual retrieval methods, side-by-side result comparison, expandable abstracts, adjustable result counts, and visualization of evaluation metrics.
+The Streamlit application supports individual retrieval methods, side-by-side comparisons, adjustable result counts, expandable abstracts, and evaluation visualizations.
+
+The search engine is cached to avoid unnecessary initialization during user interactions.
 
 ## Evaluation
 
-The retrieval methods are evaluated using the 300 SciFact test queries and their associated relevance judgments.
+All three retrieval methods are evaluated using the same 300 SciFact test queries and relevance judgments.
 
 Run the full evaluation:
 
@@ -134,26 +139,60 @@ To evaluate a smaller subset:
 python -m src.evaluate --limit 10
 ```
 
-The following metrics are used:
+### Evaluation Metrics
 
-- **Precision@10:** Measures the proportion of relevant papers among the top ten retrieved results.
-- **NDCG@10:** Measures ranking quality while assigning greater importance to relevant documents appearing higher in the results.
+- **Precision@10:** The proportion of relevant papers among the top ten retrieved results.
+- **NDCG@10:** Measures ranking quality by giving more importance to relevant papers appearing near the top.
+
+Both metrics are averaged across all evaluation queries.
+
+### Experimental Configuration
+
+| Parameter | Value |
+|---|---|
+| Research papers | 5,183 |
+| Evaluation queries | 300 |
+| BM25 k1 | 1.5 |
+| BM25 b | 0.75 |
+| Embedding model | all-MiniLM-L6-v2 |
+| Embedding dimensions | 384 |
+| Embedding batch size | 32 |
+| RRF constant | 60 |
+| Candidates per method | 100 |
+| Evaluation cutoff | 10 |
 
 ### Results
 
 | Retrieval Method | Precision@10 | NDCG@10 |
 |---|---:|---:|
-| BM25 | TBD | TBD |
-| Semantic | TBD | TBD |
-| Hybrid | TBD | TBD |
+| BM25 | 0.085000 | 0.651893 |
+| Semantic | 0.088333 | 0.645082 |
+| Hybrid | **0.090000** | **0.681647** |
 
-Replace these values with the results generated by the evaluation script.
+All 300 queries were evaluated in 16.14 seconds during our recorded run, excluding search engine initialization.
 
-Detailed per-query results, retrieved document rankings, and performance visualizations are available in the `results/` directory.
+![Retrieval Performance](results/comparison.png)
 
 ### Results Analysis
 
-Add a discussion of the actual evaluation results, including which retrieval method performed best overall, examples of queries where each method performed well, and possible explanations for performance differences.
+Hybrid retrieval performed best on both evaluation metrics. Compared to BM25, hybrid retrieval improved Precision@10 by 5.88% and NDCG@10 by 4.56%.
+
+Semantic retrieval achieved slightly higher precision than BM25 but lower NDCG. This suggests that semantic search retrieved more judged-relevant papers on average, while BM25 achieved better normalized ranking quality.
+
+By combining both methods, hybrid retrieval benefits from keyword matching and semantic similarity. These results support our original hypothesis that combining the two approaches can improve research paper retrieval.
+
+Precision scores are relatively low because SciFact queries can have fewer than ten judged-relevant papers. NDCG provides additional insight into how effectively relevant papers are ranked.
+
+Individual query results can also be explored through the Evaluation Results tab.
+
+### Evaluation Files
+
+The evaluation script generates:
+
+- `results/evaluation.csv` — Average performance metrics
+- `results/per_query_results.csv` — Individual query metrics
+- `results/rankings.csv` — Retrieved papers and relevance judgments
+- `results/comparison.png` — Performance comparison chart
 
 ## Project Structure
 
@@ -162,7 +201,9 @@ semantic-research-search/
 ├── data/
 ├── indexes/
 ├── results/
+├── screenshots/
 ├── src/
+│   ├── __init__.py
 │   ├── data_loader.py
 │   ├── bm25_search.py
 │   ├── semantic_search.py
@@ -171,41 +212,53 @@ semantic-research-search/
 │   └── evaluate.py
 ├── app.py
 ├── requirements.txt
+├── requirements-lock.txt
+├── .gitignore
 └── README.md
 ```
 
-The `data/` and `indexes/` directories are generated automatically and are not included in the GitHub repository.
+The data and indexes directories are generated automatically during execution.
 
 ## Limitations
 
-The SciFact dataset focuses on scientific literature, and its evaluation queries are scientific claims rather than conventional search questions. Consequently, evaluation results may not generalize to every type of research query.
+SciFact focuses on scientific literature and uses scientific claims as evaluation queries, so our results may not generalize to every type of research query.
 
-The pretrained embedding model may truncate longer abstracts. Additionally, relevance judgments may not include every potentially relevant research paper.
+The embedding model may truncate longer abstracts, and relevance judgments may not include every potentially relevant paper.
 
-The current implementation performs retrieval locally and is intended for relatively small research paper collections.
+Our semantic retrieval implementation compares queries against every document embedding, which may become expensive for larger collections.
 
 ## Future Work
 
-Potential improvements include evaluating additional embedding models, experimenting with weighted hybrid retrieval, supporting larger research paper collections, and incorporating publication metadata and filtering capabilities.
+Potential improvements include testing additional embedding models, tuning BM25 and RRF parameters, experimenting with weighted hybrid retrieval, supporting larger datasets, and adding publication metadata and filtering capabilities.
+
+## Conclusion
+
+Our project demonstrates how traditional keyword-based retrieval and semantic similarity can work together to improve research paper discovery.
+
+Hybrid retrieval achieved the highest Precision@10 and NDCG@10 across all 300 evaluation queries. The interactive application allows users to explore these differences and compare the strengths of each retrieval method.
 
 ## References
 
 - BEIR Benchmark: https://github.com/beir-cellar/beir
 - SciFact: https://github.com/allenai/scifact
 - Sentence Transformers: https://www.sbert.net/
+- Embedding Model: https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2
 - Rank-BM25: https://github.com/dorianbrown/rank_bm25
+- Reciprocal Rank Fusion: https://doi.org/10.1145/1571941.1572114
 - Streamlit: https://streamlit.io/
+-Chatgpt for formatting and front end development help: https://chatgpt.com/
+
 
 ## Application Screenshots
 
 ### Search Interface
 
-![Search Interface]
+![Search Interface](screenshots/search_interface.png)
 
 ### Retrieval Comparison
 
-![Retrieval Comparison]
+![Retrieval Comparison](screenshots/retrieval_comparison.png)
 
 ### Evaluation Results
 
-![Evaluation Results]
+![Evaluation Results](screenshots/evaluation_results.png)
