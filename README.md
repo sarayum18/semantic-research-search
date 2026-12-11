@@ -246,7 +246,7 @@ Hybrid retrieval achieved the highest Precision@10 and NDCG@10 across all 300 ev
 - Rank-BM25: https://github.com/dorianbrown/rank_bm25
 - Reciprocal Rank Fusion: https://doi.org/10.1145/1571941.1572114
 - Streamlit: https://streamlit.io/
--Chatgpt for formatting and front end development help: https://chatgpt.com/
+- Chatgpt for formatting and document organization and front end development help, including Streamlit layout, retrieval comparisons, and visualizations: https://chatgpt.com/
 
 
 ## Application Screenshots
