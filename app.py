@@ -107,10 +107,9 @@ with st.sidebar:
     )
 
 
-search_tab, evaluation_tab, about_tab = st.tabs([
+search_tab, evaluation_tab = st.tabs([
     "Search Papers",
-    "Evaluation Results",
-    "About the Project"
+    "Evaluation Results"
 ])
 
 
@@ -275,48 +274,3 @@ with evaluation_tab:
         )
 
         st.code("python -m src.evaluate", language="bash")
-
-
-with about_tab:
-
-    st.header("About This Project")
-
-    st.write(
-        "This project investigates whether semantic "
-        "similarity and hybrid retrieval can improve "
-        "research paper search compared with traditional "
-        "keyword-based retrieval."
-    )
-
-    st.subheader("System Architecture")
-
-    st.markdown("""
-    1. Load research papers from the SciFact dataset.
-    2. Build a BM25 keyword index.
-    3. Generate and cache document embeddings.
-    4. Retrieve papers using BM25 and cosine similarity.
-    5. Combine rankings using Reciprocal Rank Fusion.
-    6. Evaluate retrieval performance using Precision@10
-       and NDCG@10.
-    """)
-
-    st.subheader("Technologies")
-
-    st.markdown("""
-    - Python
-    - Rank-BM25
-    - Sentence Transformers
-    - NumPy
-    - Pandas
-    - Streamlit
-    """)
-
-    st.subheader("Limitations")
-
-    st.write(
-        "The dataset focuses on scientific literature "
-        "and uses scientific claims as evaluation queries. "
-        "The embedding model may truncate long abstracts, "
-        "and the relevance judgments may not include "
-        "every potentially relevant paper."
-    )
